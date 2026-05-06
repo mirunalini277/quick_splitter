@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Splitter</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1a2a4a; --blue:#1976d2; --teal:#00bcd4;
+  --green:#43a047; --green-dark:#2e7d32;
+  --red:#e53935; --orange:#ff6f00;
+  --bg:#eaf0fb; --white:#fff;
+  --text:#212121; --muted:#607d8b; --border:#dde5f0;
+  --shadow:0 2px 16px rgba(26,42,74,0.10);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── NAV ── */
+nav{background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 28px;height:56px;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.18);}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Nunito',sans-serif;font-size:1.15rem;font-weight:800;color:#fff;cursor:pointer;}
+.nav-logo svg{width:34px;height:34px;}
+.nav-links{display:flex;gap:6px;flex:1;margin-left:12px;}
+.nav-links a{color:rgba(255,255,255,0.85);text-decoration:none;padding:6px 14px;border-radius:6px;font-size:0.97rem;font-weight:500;transition:background 0.15s;cursor:pointer;}
+.nav-links a:hover{background:rgba(255,255,255,0.12);color:#fff;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px;}
+.nav-user{color:rgba(255,255,255,0.9);font-weight:600;font-size:0.97rem;}
+.nav-logout{color:rgba(255,255,255,0.7);cursor:pointer;font-size:0.9rem;text-decoration:underline;}
+
+/* ── PAGES ── */
+.page{display:none;}.page.active{display:block;}
+
+/* ── HOME ── */
+.home-content{padding:52px 60px 32px;max-width:640px;}
+.home-content h1{font-family:'Nunito',sans-serif;font-size:2rem;font-weight:800;margin-bottom:22px;}
+.home-icons{font-size:2rem;display:flex;gap:20px;margin-bottom:22px;}
+.home-divider{border:none;border-top:2px solid var(--border);max-width:440px;margin-bottom:22px;}
+.home-content h2{font-family:'Nunito',sans-serif;font-size:1.45rem;font-weight:700;margin-bottom:14px;}
+.home-content p{font-size:1.05rem;margin-bottom:26px;line-height:1.6;}
+.home-btns{display:flex;gap:14px;flex-wrap:wrap;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:8px;font-size:0.97rem;font-weight:700;cursor:pointer;border:none;transition:opacity 0.15s,transform 0.1s;font-family:'Nunito',sans-serif;}
+.btn:hover{opacity:0.87;transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue);}
+.btn-sm{padding:6px 14px;font-size:0.88rem;}
+
+/* ── AUTH ── */
+.auth-wrap{display:flex;min-height:calc(100vh - 56px);}
+.auth-illo{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;}
+.auth-form-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 52px;}
+.auth-form{width:100%;max-width:420px;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-weight:600;font-size:0.95rem;margin-bottom:5px;}
+.form-group input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:'DM Sans',sans-serif;background:#fff;outline:none;transition:border-color 0.15s;}
+.form-group input:focus{border-color:var(--blue);}
+.form-hint{font-size:0.8rem;color:var(--muted);margin-top:4px;}
+.form-error{font-size:0.85rem;color:var(--red);margin-top:5px;}
+.auth-link{text-align:center;margin-top:14px;font-size:0.95rem;}
+.auth-link span{color:var(--red);font-weight:700;cursor:pointer;}
+
+/* ── GROUPS PAGE ── */
+.groups-wrap{display:flex;min-height:calc(100vh - 56px);}
+.groups-main{flex:1;padding:40px 48px;}
+.groups-main p{font-size:1.05rem;line-height:1.7;margin-bottom:10px;}
+.groups-main hr{border:none;border-top:1.5px solid var(--border);margin:18px 0;}
+.groups-sidebar{width:300px;border-left:1.5px solid var(--border);padding:28px 20px;background:var(--white);}
+.sidebar-title{font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:8px;}
+.sidebar-divider{border:none;border-top:1.5px solid var(--border);margin-bottom:14px;}
+.sidebar-empty{color:var(--muted);font-size:0.92rem;line-height:1.6;margin-bottom:14px;}
+.group-item{display:block;width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--blue);font-weight:600;font-size:0.97rem;cursor:pointer;margin-bottom:8px;text-align:left;transition:background 0.13s;}
+.group-item:hover{background:var(--bg);}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,42,74,0.38);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;}
+.modal{background:#fff;border-radius:14px;padding:28px 32px;width:100%;max-width:500px;box-shadow:0 8px 40px rgba(26,42,74,0.18);position:relative;max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:'Nunito',sans-serif;font-size:1.2rem;font-weight:800;color:var(--navy);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.modal-close{position:absolute;top:16px;right:18px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);line-height:1;}
+.modal-close:hover{color:var(--text);}
+.modal-footer{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;}
+.hidden{display:none!important;}
+
+/* ── MEMBER ROWS ── */
+.members-label{font-family:'Nunito',sans-serif;font-weight:700;font-size:0.95rem;text-align:center;margin:12px 0 8px;color:var(--navy);}
+.member-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.member-row input{flex:1;padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:0.93rem;font-family:'DM Sans',sans-serif;outline:none;}
+.member-row input:focus{border-color:var(--blue);}
+.btn-remove{background:var(--red);color:#fff;border:none;border-radius:7px;width:32px;height:32px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-add-member{background:var(--green);color:#fff;border:none;border-radius:7px;padding:7px 14px;font-weight:700;font-size:0.9rem;cursor:pointer;margin-bottom:14px;font-family:'Nunito',sans-serif;}
+
+/* ── GROUP DETAIL ── */
+.tabs{display:flex;background:#fff;border-bottom:1.5px solid var(--border);padding:0 28px;overflow-x:auto;}
+.tab-label{font-family:'Nunito',sans-serif;font-weight:700;color:var(--navy);padding:14px 18px;font-size:0.97rem;border-right:1.5px solid var(--border);white-space:nowrap;}
+.tab{padding:14px 20px;color:var(--blue);font-weight:600;font-size:0.93rem;cursor:pointer;border-right:1.5px solid var(--border);transition:background 0.13s;white-space:nowrap;}
+.tab:hover{background:var(--bg);}
+.tab:last-child{border-right:none;}
+.group-body{display:flex;gap:0;padding:28px;align-items:flex-start;}
+.expenses-section{flex:1;margin-right:28px;min-width:0;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.section-header h2{font-family:'Nunito',sans-serif;font-size:1.18rem;font-weight:800;}
+.expenses-divider{border:none;border-top:1.5px solid var(--border);margin-bottom:14px;}
+
+/* ── EXPENSE TABLE ── */
+.expense-table{width:100%;border-collapse:collapse;border-radius:8px;overflow:hidden;box-shadow:var(--shadow);}
+.expense-table th{background:var(--navy);color:#fff;padding:11px 14px;text-align:left;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.9rem;}
+.expense-table td{padding:11px 14px;background:#fff;border-bottom:1px solid var(--border);font-size:0.93rem;vertical-align:middle;}
+.expense-table tr:last-child td{border-bottom:none;}
+.expense-name-cell{color:var(--blue);font-weight:600;}
+.expense-sub{color:var(--muted);font-size:0.8rem;margin-top:2px;}
+.expense-actions{display:flex;gap:6px;align-items:center;}
+.check-btn{background:#fff;border:1.5px solid var(--border);border-radius:6px;padding:5px 13px;font-size:0.87rem;cursor:pointer;font-weight:600;transition:background 0.13s;}
+.check-btn:hover{background:var(--bg);}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.1rem;padding:4px 6px;border-radius:5px;transition:color 0.13s,background 0.13s;}
+.del-btn:hover{color:var(--red);background:#fdecea;}
+.no-expenses{background:#e8f5e9;border-radius:8px;padding:14px 18px;color:var(--green-dark);font-weight:600;font-size:0.95rem;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-state .es-icon{font-size:2.5rem;margin-bottom:10px;}
+.empty-state p{font-size:0.97rem;line-height:1.6;}
+
+/* ── ADD EXPENSE CARD ── */
+.add-expense-card{width:340px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;flex-shrink:0;}
+.add-expense-card h3{font-family:'Nunito',sans-serif;font-weight:800;font-size:1.08rem;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.members-check label{display:flex;align-items:center;gap:8px;font-size:0.93rem;margin-bottom:6px;cursor:pointer;}
+.members-check input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);}
+.members-note{font-size:0.8rem;color:var(--muted);margin-bottom:6px;}
+
+/* ── SETTLEMENT MODAL ── */
+.settlement-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.settlement-row:last-child{border-bottom:none;}
+.settlement-name{font-weight:600;color:var(--text);}
+.settlement-amount{font-weight:700;color:var(--green-dark);}
+.settlement-paid{display:flex;align-items:center;gap:6px;font-size:0.85rem;}
+.paid-badge{background:#e8f5e9;color:var(--green-dark);border-radius:12px;padding:2px 10px;font-size:0.8rem;font-weight:700;}
+.unpaid-badge{background:#fdecea;color:var(--red);border-radius:12px;padding:2px 10px;font-size:0.8rem;font-weight:700;}
+.settlement-meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:0.85rem;color:var(--muted);line-height:1.8;}
+.paid-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.82rem;color:var(--blue);}
+.paid-toggle input{accent-color:var(--blue);}
+
+/* ── MEMBERS MODAL TABLE ── */
+.member-table{width:100%;border-collapse:collapse;margin-top:4px;}
+.member-table th{background:var(--navy);color:#fff;padding:9px 12px;text-align:left;font-size:0.88rem;}
+.member-table td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:0.9rem;background:#fff;}
+.member-table tr:last-child td{border-bottom:none;}
+.status-badge{border-radius:12px;padding:2px 10px;font-size:0.78rem;font-weight:700;}
+.status-accepted{background:#e8f5e9;color:var(--green-dark);}
+.status-pending{background:#fff3e0;color:var(--orange);}
+.status-declined{background:#fdecea;color:var(--red);}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:0.95rem;flex-shrink:0;}
+
+/* ── CONFIRM DIALOG ── */
+.confirm-overlay{position:fixed;inset:0;background:rgba(26,42,74,0.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px;}
+.confirm-box{background:#fff;border-radius:12px;padding:28px 32px;max-width:380px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.15);text-align:center;}
+.confirm-box .ci{font-size:2.5rem;margin-bottom:12px;}
+.confirm-box h3{font-family:'Nunito',sans-serif;font-size:1.1rem;color:var(--navy);margin-bottom:8px;}
+.confirm-box p{color:var(--muted);font-size:0.93rem;margin-bottom:22px;line-height:1.5;}
+.confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+/* ── SPINNER ── */
+.spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 24px;border-radius:8px;font-weight:600;font-size:0.93rem;opacity:0;pointer-events:none;transition:opacity 0.3s;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;}
+.toast.err{background:var(--red);}
+
+/* ── INVITE INFO BOX ── */
+.info-box{background:#e3f2fd;border-left:4px solid var(--blue);border-radius:6px;padding:10px 14px;font-size:0.88rem;color:#1a2a4a;margin-bottom:14px;line-height:1.5;}
+.warn-box{background:#fff3e0;border-left:4px solid var(--orange);border-radius:6px;padding:10px 14px;font-size:0.88rem;color:#5d3a00;margin-bottom:14px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<!-- ════════ NAV ════════ -->
+<nav>
+  <div class="nav-logo" onclick="goTo('home')">
+    <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="#1976d2"/><path d="M10 18c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="18" r="3" fill="#fff"/><path d="M18 10v2M18 24v2M10 18h2M24 18h2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+    Quick Splitter
+  </div>
+  <div class="nav-links">
+    <a onclick="goTo('home')">Home</a>
+    <a onclick="requireAuth(()=>goTo('groups'))">Groups</a>
+    <a id="navLogin" onclick="goTo('login')">Login</a>
+    <a id="navRegister" onclick="goTo('register')">Register</a>
+  </div>
+  <div class="nav-right" id="navRight" style="display:none;">
+    <span class="nav-user" id="navUser"></span>
+    <span class="nav-logout" onclick="logout()">Logout</span>
+  </div>
+</nav>
+
+<!-- ════════ HOME ════════ -->
+<div class="page active" id="page-home">
+  <div class="home-content">
+    <h1>Sharing Expenses?</h1>
+    <div class="home-icons">✈️ 🏠 🚗 🍕</div>
+    <hr class="home-divider">
+    <h2>Welcome to Quick Splitter!!</h2>
+    <p>Make Bill split easy with Quick Splitter!! Create groups, add expenses, and settle up — all in one place.</p>
+    <div class="home-btns">
+      <button class="btn btn-green" onclick="goTo('register')">Sign Up</button>
+      <button class="btn btn-teal"  onclick="goTo('login')">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ REGISTER ════════ -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-illo">
+      <svg width="260" height="240" viewBox="0 0 260 240" fill="none">
+        <rect x="30" y="70" width="200" height="140" rx="14" fill="#dce8fa"/>
+        <rect x="50" y="50" width="160" height="130" rx="10" fill="#fff" stroke="#b0c8f0" stroke-width="1.5"/>
+        <rect x="70" y="80"  width="120" height="10" rx="5" fill="#b0c8f0"/>
+        <rect x="70" y="102" width="80"  height="8"  rx="4" fill="#d0e2ff"/>
+        <rect x="70" y="122" width="100" height="8"  rx="4" fill="#d0e2ff"/>
+        <rect x="70" y="142" width="60"  height="8"  rx="4" fill="#d0e2ff"/>
+        <circle cx="190" cy="72" r="26" fill="#1976d2"/>
+        <path d="M180 72l8 8 14-16" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="auth-form-wrap">
+      <div class="auth-form">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="regName" placeholder="e.g. Ram Kumar">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@gmail.com">
+          <div class="form-hint">We'll never share your email with anyone else.</div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min. 6 characters">
+        </div>
+        <div class="form-error" id="regError"></div>
+        <button class="btn btn-blue" id="regBtn" style="width:100%;padding:12px;font-size:1rem;margin-top:4px;" onclick="register()">Sign Up</button>
+        <div class="auth-link" style="margin-top:14px;">Already have an account? <span onclick="goTo('login')">Login</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ LOGIN ════════ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-illo">
+      <svg width="260" height="240" viewBox="0 0 260 240" fill="none">
+        <rect x="30" y="70" width="200" height="140" rx="14" fill="#dce8fa"/>
+        <rect x="50" y="50" width="160" height="130" rx="10" fill="#fff" stroke="#b0c8f0" stroke-width="1.5"/>
+        <rect x="70" y="80"  width="120" height="10" rx="5" fill="#b0c8f0"/>
+        <rect x="70" y="102" width="80"  height="8"  rx="4" fill="#d0e2ff"/>
+        <rect x="70" y="122" width="100" height="8"  rx="4" fill="#d0e2ff"/>
+        <circle cx="50" cy="72" r="26" fill="#00bcd4"/>
+        <path d="M42 72h16M56 64l8 8-8 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="auth-form-wrap">
+      <div class="auth-form">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@gmail.com">
+          <div class="form-hint">We'll never share your email with anyone else.</div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••">
+        </div>
+        <div class="form-error" id="loginError"></div>
+        <button class="btn btn-blue" id="loginBtn" style="width:100%;padding:12px;font-size:1rem;margin-top:4px;" onclick="login()">Login</button>
+        <div class="auth-link">Don't have an account? <span onclick="goTo('register')">Register</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ GROUPS ════════ -->
+<div class="page" id="page-groups">
+  <div class="groups-wrap">
+    <div class="groups-main">
+      <p>Groups are perfect for apartments, trips and other situations where the same set of people share expenses.</p>
+      <hr>
+      <p>If you have travelled recently, and worried about expenses split, create a group and start splitting 😊</p>
+      <br>
+      <button class="btn btn-blue" onclick="openCreateGroup()">Create Group +</button>
+    </div>
+    <div class="groups-sidebar">
+      <div class="sidebar-title">Visit your Groups 👥</div>
+      <hr class="sidebar-divider">
+      <div id="sidebarGroups">
+        <div class="empty-state">
+          <div class="es-icon">👥</div>
+          <p>You are not part of any group yet.<br>Create one and start splitting!</p>
+        </div>
+        <button class="btn btn-blue btn-sm" style="width:100%;margin-top:10px;" onclick="openCreateGroup()">Create Group</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ GROUP DETAIL ════════ -->
+<div class="page" id="page-group-detail">
+  <div class="tabs">
+    <div class="tab-label">📌 Important Links</div>
+    <div class="tab" onclick="document.getElementById('addExpenseCard').scrollIntoView({behavior:'smooth'})">➕ Add Expense</div>
+    <div class="tab" onclick="loadGroupDetail(currentGroupId)">🔄 Refresh</div>
+    <div class="tab" onclick="openMembersModal()">👥 Group Members</div>
+    <div class="tab" id="editGroupTab" onclick="openEditGroup()" style="display:none;">✏️ Edit Group</div>
+  </div>
+  <div class="group-body">
+    <div class="expenses-section">
+      <div class="section-header">
+        <h2>Your Expenses</h2>
+        <span id="groupNameLabel" style="color:var(--muted);font-size:0.9rem;"></span>
+      </div>
+      <hr class="expenses-divider">
+      <div id="expensesList">
+        <div class="no-expenses">No Expenses, Add Now 😊</div>
+      </div>
+    </div>
+    <div class="add-expense-card" id="addExpenseCard">
+      <h3>Add an Expense <span style="background:var(--green-dark);color:#fff;border-radius:5px;padding:2px 7px;font-size:0.8rem;">$≡</span></h3>
+      <div class="form-group">
+        <label>Expense Name</label>
+        <input type="text" id="expenseName" placeholder="e.g. Hotel Room">
+      </div>
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="expenseAmount" placeholder="0.00" min="0">
+      </div>
+      <div class="form-group">
+        <label>UPI Id <span style="font-weight:400;color:var(--muted);font-size:0.82rem;">(optional)</span></label>
+        <input type="text" id="expenseUPI" placeholder="yourname@upi">
+      </div>
+      <div class="form-group">
+        <label>Members Involved:</label>
+        <div class="members-note">You are always included in this expense.</div>
+        <div class="members-check" id="memberCheckboxes"></div>
+      </div>
+      <div class="form-error" id="expenseError"></div>
+      <button class="btn btn-blue" id="addExpenseBtn" style="width:100%;padding:11px;" onclick="addExpense()">Add Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     MODALS
+════════════════════════════════ -->
+
+<!-- CREATE GROUP MODAL -->
+<div class="modal-overlay hidden" id="createGroupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('createGroupModal')">×</button>
+    <h2>👥 Create New Group</h2>
+    <div class="info-box">📧 All members will receive an email invitation. They must accept it to join the group.</div>
+    <div class="form-group">
+      <label>Group Name</label>
+      <input type="text" id="groupName" placeholder="e.g. Manali Trip">
+    </div>
+    <div class="members-label">Members</div>
+    <div id="memberRows"></div>
+    <button class="btn-add-member" onclick="addMemberRow()">+ Add Member</button>
+    <div class="form-error" id="groupError"></div>
+    <button class="modal-submit btn btn-blue" id="createGroupBtn" style="width:100%;padding:12px;" onclick="createGroup()">Create Group & Send Invites</button>
+  </div>
+</div>
+
+<!-- EDIT GROUP MODAL -->
+<div class="modal-overlay hidden" id="editGroupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('editGroupModal')">×</button>
+    <h2>✏️ Edit Group</h2>
+    <div class="form-group">
+      <label>Group Name</label>
+      <input type="text" id="editGroupName" placeholder="Group name">
+    </div>
+    <div class="form-error" id="editGroupError"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('editGroupModal')">Cancel</button>
+      <button class="btn btn-blue btn-sm" id="editGroupBtn" onclick="saveGroupName()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMBERS MODAL -->
+<div class="modal-overlay hidden" id="membersModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('membersModal')">×</button>
+    <h2>👥 Group Members</h2>
+    <div id="membersTableWrap"></div>
+    <div id="addMemberSection" class="hidden" style="margin-top:18px;">
+      <hr style="margin-bottom:14px;">
+      <div style="font-family:'Nunito',sans-serif;font-weight:700;margin-bottom:10px;">Add New Member</div>
+      <div class="info-box">An invitation email will be sent to the new member.</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input type="text"  id="newMemberName"  placeholder="Name"  style="flex:1;padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:0.93rem;font-family:'DM Sans',sans-serif;outline:none;">
+        <input type="email" id="newMemberEmail" placeholder="Email" style="flex:1;padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:0.93rem;font-family:'DM Sans',sans-serif;outline:none;">
+      </div>
+      <div class="form-error" id="addMemberError"></div>
+      <button class="btn btn-green btn-sm" id="addMemberBtn" onclick="addMember()">Send Invite</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTLEMENT MODAL -->
+<div class="modal-overlay hidden" id="settlementModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('settlementModal')">×</button>
+    <h2 id="settlementTitle"></h2>
+    <div id="settlementRows"></div>
+    <div class="settlement-meta" id="settlementMeta"></div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="ci" id="confirmIcon">⚠️</div>
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmMsg"></p>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost btn-sm" onclick="closeConfirm(false)">Cancel</button>
+      <button class="btn btn-red btn-sm" id="confirmOkBtn" onclick="closeConfirm(true)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════ -->
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const API = ''; // same origin
+
+// ─── STATE ────────────────────────────────────────────────
+let token       = localStorage.getItem('qs_token')  || null;
+let currentUser = JSON.parse(localStorage.getItem('qs_user') || 'null');
+let currentGroupId   = null;
+let currentGroupData = null; // full group object
+let confirmResolve   = null; // for confirm dialog promise
+
+// ─── API HELPER ───────────────────────────────────────────
+async function api(method, path, body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  if (body)  opts.body = JSON.stringify(body);
+  const res  = await fetch(API + path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'Something went wrong');
+  return data;
+}
+
+// ─── ROUTING ──────────────────────────────────────────────
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  updateNav();
+  if (page === 'groups') loadGroups();
+}
+
+function requireAuth(fn) {
+  if (!currentUser) { goTo('login'); return; }
+  fn();
+}
+
+function updateNav() {
+  const in_ = !!currentUser;
+  document.getElementById('navLogin').style.display    = in_ ? 'none' : '';
+  document.getElementById('navRegister').style.display = in_ ? 'none' : '';
+  document.getElementById('navRight').style.display    = in_ ? 'flex' : 'none';
+  if (in_) document.getElementById('navUser').textContent = 'Hi, ' + currentUser.name;
+}
+
+// ─── AUTH ─────────────────────────────────────────────────
+async function register() {
+  const name     = v('regName');
+  const email    = v('regEmail');
+  const password = v('regPassword');
+  const errEl    = document.getElementById('regError');
+  errEl.textContent = '';
+  if (!name || !email || !password) { errEl.textContent = 'All fields are required.'; return; }
+
+  setBtnLoading('regBtn', true, 'Creating account...');
+  try {
+    const data = await api('POST', '/api/auth/register', { name, email, password });
+    saveSession(data);
+    showToast('Welcome, ' + data.user.name + '! 🎉');
+    goTo('groups');
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    setBtnLoading('regBtn', false, 'Sign Up');
+  }
+}
+
+async function login() {
+  const email    = v('loginEmail');
+  const password = v('loginPassword');
+  const errEl    = document.getElementById('loginError');
+  errEl.textContent = '';
+  if (!email || !password) { errEl.textContent = 'Email and password are required.'; return; }
+
+  setBtnLoading('loginBtn', true, 'Logging in...');
+  try {
+    const data = await api('POST', '/api/auth/login', { email, password });
+    saveSession(data);
+    showToast('Welcome back, ' + data.user.name + '!');
+    goTo('groups');
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    setBtnLoading('loginBtn', false, 'Login');
+  }
+}
+
+function saveSession(data) {
+  token = data.token;
+  currentUser = data.user;
+  localStorage.setItem('qs_token', token);
+  localStorage.setItem('qs_user', JSON.stringify(currentUser));
+  updateNav();
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('qs_token');
+  localStorage.removeItem('qs_user');
+  updateNav();
+  goTo('home');
+  showToast('Logged out.');
+}
+
+// ─── GROUPS LIST ──────────────────────────────────────────
+async function loadGroups() {
+  if (!currentUser) return;
+  try {
+    const data = await api('GET', '/api/groups');
+    renderSidebar(data.groups);
+  } catch (e) {
+    if (e.message.includes('token')) { logout(); return; }
+    showToast(e.message, true);
+  }
+}
+
+function renderSidebar(groups) {
+  const c = document.getElementById('sidebarGroups');
+  if (!groups || groups.length === 0) {
+    c.innerHTML = `
+      <div class="empty-state">
+        <div class="es-icon">👥</div>
+        <p>No groups yet.<br>Create one or wait for an invite!</p>
+      </div>
+      <button class="btn btn-blue btn-sm" style="width:100%;margin-top:10px;" onclick="openCreateGroup()">Create Group</button>`;
+    return;
+  }
+  c.innerHTML = groups.map(g =>
+    `<button class="group-item" onclick="loadGroupDetail(${g.id})">
+       ${g.name}
+       <span style="float:right;font-size:0.78rem;color:var(--muted);font-weight:400;">${g.expense_count} expense${g.expense_count!=1?'s':''}</span>
+     </button>`
+  ).join('');
+}
+
+// ─── CREATE GROUP ─────────────────────────────────────────
+function openCreateGroup() {
+  if (!currentUser) { goTo('login'); return; }
+  document.getElementById('groupName').value = '';
+  document.getElementById('memberRows').innerHTML = '';
+  document.getElementById('groupError').textContent = '';
+  addMemberRow(); addMemberRow(); // start with 2 rows
+  openModal('createGroupModal');
+}
+
+function addMemberRow() {
+  const row = document.createElement('div');
+  row.className = 'member-row';
+  row.innerHTML = `
+    <input type="text"  placeholder="Name"  style="flex:1;">
+    <input type="email" placeholder="Email (required)" style="flex:1.2;">
+    <button class="btn-remove" onclick="this.parentElement.remove()" title="Remove">×</button>`;
+  document.getElementById('memberRows').appendChild(row);
+}
+
+async function createGroup() {
+  const name   = v('groupName');
+  const errEl  = document.getElementById('groupError');
+  errEl.textContent = '';
+
+  if (!name) { errEl.textContent = 'Group name is required.'; return; }
+
+  const rows    = document.querySelectorAll('#memberRows .member-row');
+  const members = [];
+  let valid = true;
+  rows.forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const mName  = inputs[0].value.trim();
+    const mEmail = inputs[1].value.trim();
+    if (mName && !mEmail) { errEl.textContent = `Email is required for "${mName}".`; valid = false; }
+    if (mName && mEmail) members.push({ name: mName, email: mEmail });
+  });
+  if (!valid) return;
+
+  setBtnLoading('createGroupBtn', true, 'Creating & Sending Invites...');
+  try {
+    await api('POST', '/api/groups', { name, members });
+    closeModal('createGroupModal');
+    showToast('Group created! Invitations sent 📧');
+    loadGroups();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    setBtnLoading('createGroupBtn', false, 'Create Group & Send Invites');
+  }
+}
+
+// ─── GROUP DETAIL ─────────────────────────────────────────
+async function loadGroupDetail(groupId) {
+  currentGroupId = groupId;
+  try {
+    const data = await api('GET', '/api/groups/' + groupId);
+    currentGroupData = data.group;
+    renderGroupDetail(data.group);
+    goTo('group-detail');
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+function renderGroupDetail(group) {
+  // Show edit tab only for owner
+  document.getElementById('editGroupTab').style.display = group.is_owner ? '' : 'none';
+  document.getElementById('groupNameLabel').textContent  = group.name;
+
+  // Member checkboxes (all accepted, except current user)
+  const others = (group.members || []).filter(m => m.email !== currentUser.email);
+  document.getElementById('memberCheckboxes').innerHTML =
+    others.length === 0
+      ? '<div style="color:var(--muted);font-size:0.85rem;">No other accepted members yet.</div>'
+      : others.map(m =>
+          `<label><input type="checkbox" value="${m.id}"> ${m.name}</label>`
+        ).join('');
+
+  renderExpenses(group.expenses, group);
+}
+
+function renderExpenses(expenses, group) {
+  const c = document.getElementById('expensesList');
+  if (!expenses || expenses.length === 0) {
+    c.innerHTML = `<div class="no-expenses">No Expenses, Add Now 😊</div>`;
+    return;
+  }
+  let html = `<table class="expense-table">
+    <thead><tr><th>Expense</th><th>Amount</th><th>Actions</th></tr></thead><tbody>`;
+  expenses.forEach(exp => {
+    const isMine = exp.is_mine;
+    const allPaid = exp.participants && exp.participants.every(p => p.paid);
+    html += `<tr>
+      <td>
+        <div class="expense-name-cell">${esc(exp.name)}</div>
+        <div class="expense-sub">by ${isMine ? 'You' : esc(exp.created_by_name)} · ${formatDate(exp.created_at)}</div>
+        ${allPaid ? '<span class="paid-badge" style="margin-top:3px;display:inline-block;">All Settled ✓</span>' : ''}
+      </td>
+      <td><strong>₹${Number(exp.amount).toLocaleString('en-IN', {minimumFractionDigits: 0})}</strong></td>
+      <td>
+        <div class="expense-actions">
+          <button class="check-btn" onclick="showSettlement(${exp.id})">Check</button>
+          ${isMine ? `<button class="del-btn" onclick="deleteExpense(${exp.id})" title="Delete expense">🗑</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  c.innerHTML = html;
+}
+
+// ─── ADD EXPENSE ──────────────────────────────────────────
+async function addExpense() {
+  const name   = v('expenseName');
+  const amount = v('expenseAmount');
+  const upi    = v('expenseUPI');
+  const errEl  = document.getElementById('expenseError');
+  errEl.textContent = '';
+
+  if (!name || !amount) { errEl.textContent = 'Name and amount are required.'; return; }
+  if (isNaN(amount) || Number(amount) <= 0) { errEl.textContent = 'Enter a valid amount.'; return; }
+
+  const checked = [...document.querySelectorAll('#memberCheckboxes input:checked')].map(c => Number(c.value));
+
+  setBtnLoading('addExpenseBtn', true, 'Adding...');
+  try {
+    await api('POST', `/api/groups/${currentGroupId}/expenses`, {
+      name, amount: parseFloat(amount), upi_id: upi || undefined, participant_ids: checked
+    });
+    document.getElementById('expenseName').value  = '';
+    document.getElementById('expenseAmount').value = '';
+    document.getElementById('expenseUPI').value    = '';
+    document.querySelectorAll('#memberCheckboxes input').forEach(c => c.checked = false);
+    showToast('Expense added!');
+    loadGroupDetail(currentGroupId);
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    setBtnLoading('addExpenseBtn', false, 'Add Expense');
+  }
+}
+
+// ─── DELETE EXPENSE ───────────────────────────────────────
+async function deleteExpense(expId) {
+  const ok = await confirm_('Delete Expense', 'This will permanently delete this expense and all its settlement data. This cannot be undone.', '🗑️');
+  if (!ok) return;
+  try {
+    await api('DELETE', `/api/groups/${currentGroupId}/expenses/${expId}`);
+    showToast('Expense deleted.');
+    loadGroupDetail(currentGroupId);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+// ─── SETTLEMENT ───────────────────────────────────────────
+async function showSettlement(expId) {
+  try {
+    const data = await api('GET', `/api/groups/${currentGroupId}/expenses/${expId}/settlement`);
+    const { expense, settlements, share_per_person } = data;
+
+    document.getElementById('settlementTitle').textContent = expense.name;
+
+    let html = '';
+    if (settlements.length === 0) {
+      html = '<div style="color:var(--muted);padding:10px 0;">Only you in this expense — no one owes you.</div>';
+    } else {
+      settlements.forEach(s => {
+        const paidBadge = s.paid
+          ? `<span class="paid-badge">Paid ✓</span>`
+          : `<span class="unpaid-badge">Unpaid</span>`;
+
+        // Show toggle only if current user is the expense creator
+        const toggleHtml = expense.created_by === currentUser.name
+          ? `<label class="paid-toggle" style="margin-left:8px;">
+               <input type="checkbox" ${s.paid ? 'checked' : ''} onchange="togglePaid(${expId}, ${s.member_id}, this.checked)">
+               Mark paid
+             </label>`
+          : '';
+
+        html += `<div class="settlement-row">
+          <div>
+            <div class="settlement-name">${esc(s.member_name)}</div>
+            <div style="font-size:0.82rem;color:var(--muted);">owes ${esc(s.owes_to)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="settlement-amount">₹${s.amount.toFixed(2)}</span>
+            ${paidBadge}
+            ${toggleHtml}
+          </div>
+        </div>`;
+      });
+    }
+    document.getElementById('settlementRows').innerHTML = html;
+
+    let meta = `<strong>Total:</strong> ₹${expense.amount.toLocaleString('en-IN')} ÷ ${data.total_participants} people = ₹${share_per_person.toFixed(2)} each<br>`;
+    meta += `<strong>Paid by:</strong> ${esc(expense.created_by)}`;
+    if (expense.upi_id) meta += `<br><strong>UPI ID:</strong> ${esc(expense.upi_id)}`;
+    document.getElementById('settlementMeta').innerHTML = meta;
+
+    openModal('settlementModal');
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function togglePaid(expId, memberId, paid) {
+  try {
+    await api('PATCH', `/api/groups/${currentGroupId}/expenses/${expId}/participants/${memberId}/paid`, { paid });
+    showToast(paid ? 'Marked as paid ✓' : 'Marked as unpaid');
+    // Refresh settlement data in background
+    loadGroupDetail(currentGroupId);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+// ─── MEMBERS MODAL ────────────────────────────────────────
+function openMembersModal() {
+  if (!currentGroupData) return;
+  renderMembersModal(currentGroupData);
+  openModal('membersModal');
+}
+
+function renderMembersModal(group) {
+  const isOwner = group.is_owner;
+  const all = group.all_members || [];
+
+  let html = `<table class="member-table"><thead><tr><th>Name</th><th>Email</th><th>Status</th>${isOwner ? '<th></th>' : ''}</tr></thead><tbody>`;
+  all.forEach(m => {
+    const statusClass = `status-${m.invitation_status}`;
+    const statusLabel = m.invitation_status.charAt(0).toUpperCase() + m.invitation_status.slice(1);
+    const isMe = m.email === currentUser.email;
+    html += `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar">${m.name[0].toUpperCase()}</div>${esc(m.name)}${isMe ? ' <em style="color:var(--muted);font-size:0.8rem;">(You)</em>' : ''}</div></td>
+      <td style="color:var(--muted);font-size:0.88rem;">${esc(m.email)}</td>
+      <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+      ${isOwner ? `<td>${!isMe ? `<button class="btn btn-red btn-sm" onclick="removeMember(${m.id}, '${esc(m.name)}')">Remove</button>` : ''}</td>` : ''}
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('membersTableWrap').innerHTML = html;
+
+  // Show add member section only to owner
+  if (isOwner) {
+    document.getElementById('addMemberSection').classList.remove('hidden');
+    document.getElementById('newMemberName').value  = '';
+    document.getElementById('newMemberEmail').value = '';
+    document.getElementById('addMemberError').textContent = '';
+  } else {
+    document.getElementById('addMemberSection').classList.add('hidden');
+  }
+}
+
+async function addMember() {
+  const name  = document.getElementById('newMemberName').value.trim();
+  const email = document.getElementById('newMemberEmail').value.trim();
+  const errEl = document.getElementById('addMemberError');
+  errEl.textContent = '';
+  if (!name || !email) { errEl.textContent = 'Name and email are required.'; return; }
+
+  setBtnLoading('addMemberBtn', true, 'Sending...');
+  try {
+    await api('POST', `/api/groups/${currentGroupId}/members`, { name, email });
+    showToast(`Invitation sent to ${email} 📧`);
+    const data = await api('GET', '/api/groups/' + currentGroupId);
+    currentGroupData = data.group;
+    renderMembersModal(data.group);
+    loadGroups();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    setBtnLoading('addMemberBtn', false, 'Send Invite');
+  }
+}
+
+async function removeMember(memberId, memberName) {
+  const ok = await confirm_('Remove Member', `Remove "${memberName}" from this group? They will lose access to all group expenses.`, '⚠️');
+  if (!ok) return;
+  try {
+    await api('DELETE', `/api/groups/${currentGroupId}/members/${memberId}`);
+    showToast(`${memberName} removed from group.`);
+    const data = await api('GET', '/api/groups/' + currentGroupId);
+    currentGroupData = data.group;
+    renderMembersModal(data.group);
+    renderGroupDetail(data.group);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+// ─── EDIT GROUP ───────────────────────────────────────────
+function openEditGroup() {
+  if (!currentGroupData) return;
+  document.getElementById('editGroupName').value = currentGroupData.name;
+  document.getElementById('editGroupError').textContent = '';
+  openModal('editGroupModal');
+}
+
+async function saveGroupName() {
+  const name  = v('editGroupName');
+  const errEl = document.getElementById('editGroupError');
+  errEl.textContent = '';
+  if (!name) { errEl.textContent = 'Group name is required.'; return; }
+
+  setBtnLoading('editGroupBtn', true, 'Saving...');
+  try {
+    await api('PUT', `/api/groups/${currentGroupId}`, { name });
+    closeModal('editGroupModal');
+    showToast('Group name updated!');
+    loadGroupDetail(currentGroupId);
+    loadGroups();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    setBtnLoading('editGroupBtn', false, 'Save Changes');
+  }
+}
+
+// ─── MODAL HELPERS ────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.add('hidden');
+  });
+});
+
+// ─── CONFIRM DIALOG ───────────────────────────────────────
+function confirm_(title, msg, icon = '⚠️', okLabel = 'Delete') {
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    document.getElementById('confirmIcon').textContent  = icon;
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent   = msg;
+    document.getElementById('confirmOkBtn').textContent = okLabel;
+    document.getElementById('confirmOverlay').classList.remove('hidden');
+  });
+}
+function closeConfirm(result) {
+  document.getElementById('confirmOverlay').classList.add('hidden');
+  if (confirmResolve) { confirmResolve(result); confirmResolve = null; }
+}
+
+// ─── TOAST ────────────────────────────────────────────────
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ─── UTILITIES ────────────────────────────────────────────
+function v(id) { return document.getElementById(id).value.trim(); }
+
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function formatDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function setBtnLoading(id, loading, text) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading ? `<span class="spinner"></span> ${text}` : text;
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+updateNav();
+if (currentUser && token) goTo('groups');
+</script>
+</body>
+</html>
